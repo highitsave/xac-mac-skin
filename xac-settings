@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Switch the per-user KDE palette: neutral default or optional Golden Gate preset.
+set -u
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+choice="${1:-}"
+case "$choice" in
+  default|neutral|gray|blue)
+    source_file="$ROOT/XAC.colors"
+    scheme="XAC"
+    ;;
+  goldengate|gold)
+    source_file="$ROOT/XAC.colors.goldengate"
+    scheme="XAC Golden Gate"
+    ;;
+  *)
+    echo "Usage: $0 {default|goldengate}" >&2
+    exit 2
+    ;;
+esac
+if [[ ! -f "$source_file" ]]; then
+  echo "Palette file not found: $source_file" >&2
+  exit 1
+fi
+mkdir -p "$DATA_HOME/color-schemes" || { echo "Cannot create color-schemes directory" >&2; exit 1; }
+dest="$DATA_HOME/color-schemes/$scheme.colors"
+cp -f -- "$source_file" "$dest" || { echo "Could not install palette to $dest" >&2; exit 1; }
+if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+  plasma-apply-colorscheme "$scheme" || { echo "Palette copied; select '$scheme' in System Settings" >&2; exit 1; }
+elif command -v kwriteconfig6 >/dev/null 2>&1; then
+  kwriteconfig6 --file "$CONFIG_HOME/kdeglobals" --group General --key ColorScheme "$scheme" || exit 1
+elif command -v kwriteconfig5 >/dev/null 2>&1; then
+  kwriteconfig5 --file "$CONFIG_HOME/kdeglobals" --group General --key ColorScheme "$scheme" || exit 1
+else
+  echo "Palette copied; KDE color-scheme utility unavailable. Select '$scheme' in System Settings." >&2
+  exit 1
+fi
+echo "Selected XAC preset: $scheme"
