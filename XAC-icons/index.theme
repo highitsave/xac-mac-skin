@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=XAC
+Comment=XAC Mac-inspired app icons
+Inherits=breeze,hicolor
+Directories=scalable/apps,scalable/web-browsers
+
+[scalable/apps]
+Size=128
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Applications
+
+[scalable/web-browsers]
+Size=128
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Applications
